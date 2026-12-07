@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CompetePulse — Competitor Price &amp; Changelog Radar</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="CompetePulse" class="brand-icon" width="24" height="24" />
+        <div class="brand-text">
+          <h1>CompetePulse</h1>
+          <span class="subtitle">Price &amp; Changelog Radar</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="plan-pill" class="pill pill-plan">FREE</span>
+        <button id="btn-open-dashboard" class="icon-btn" type="button" title="Open CompetePulse Dashboard">↗</button>
+        <button id="btn-toggle-settings" class="icon-btn" type="button" title="Server Settings">⚙</button>
+      </div>
+    </header>
+
+    <section id="settings-drawer" class="settings-drawer hidden" aria-label="Settings">
+      <div class="drawer-header">
+        <span class="drawer-title">CompetePulse Server</span>
+        <span id="server-status-badge" class="status-dot">Checking...</span>
+      </div>
+      <div class="field-row">
+        <input
+          id="input-server-url"
+          type="url"
+          placeholder="https://competepulse.iafri.com"
+          autocomplete="off"
+        />
+        <button id="btn-save-server" class="btn btn-secondary btn-sm" type="button">Save</button>
+      </div>
+      <div class="drawer-foot">
+        <button id="btn-reset-server" class="link-btn" type="button">Reset to competepulse.iafri.com</button>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="radar" type="button" role="tab" aria-selected="true">
+        Radar
+      </button>
+      <button class="tab" data-tab="monitors" type="button" role="tab" aria-selected="false">
+        Tracked <span id="tab-monitor-count" class="count-badge">0</span>
+      </button>
+      <button class="tab" data-tab="upgrade" type="button" role="tab" aria-selected="false">
+        Upgrade
+      </button>
+    </nav>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- TAB 1: RADAR -->
+    <main id="panel-radar" class="panel active">
+      <section class="card page-card">
+        <div class="card-head">
+          <div class="page-meta">
+            <div id="page-title" class="page-title">Scanning active tab...</div>
+            <div id="page-url" class="page-url">—</div>
+          </div>
+          <button id="btn-rescan" class="btn btn-ghost btn-xs" type="button" title="Re-scan page">↻ Scan</button>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-box">
+            <span id="stat-prices" class="stat-val">0</span>
+            <span class="stat-lbl">Prices</span>
+          </div>
+          <div class="stat-box">
+            <span id="stat-tiers" class="stat-val">0</span>
+            <span class="stat-lbl">Tiers</span>
+          </div>
+          <div class="stat-box">
+            <span id="stat-words" class="stat-val">0</span>
+            <span class="stat-lbl">Words</span>
+          </div>
+        </div>
+
+        <div class="chips-block">
+          <div class="block-label">Detected Price Points</div>
+          <div id="price-chips" class="chip-list"></div>
+        </div>
+
+        <div class="chips-block">
+          <div class="block-label">Detected Plan Tiers</div>
+          <div id="tier-chips" class="chip-list"></div>
+        </div>
+      </section>
+
+      <section class="card track-card">
+        <div class="card-head">
+          <span class="section-title">1-Click Track on CompetePulse</span>
+          <span id="suggested-tag-hint" class="hint-pill">pricing</span>
+        </div>
+
+        <form id="track-form" class="track-form">
+          <div class="form-row">
+            <label class="field">
+              <span>Competitor</span>
+              <input id="input-competitor" type="text" placeholder="e.g. Linear, Stripe" maxlength="64" required />
+            </label>
+            <label class="field field-tag">
+              <span>Tag</span>
+              <select id="select-tag">
+                <option value="pricing">pricing</option>
+                <option value="changelog">changelog</option>
+                <option value="features">features</option>
+              </select>
+            </label>
+          </div>
+          <button id="btn-track" class="btn btn-primary btn-block" type="submit">
+            Track on CompetePulse
+          </button>
+        </form>
+      </section>
+
+      <section class="upgrade-banner">
+        <div class="banner-copy">
+          <strong>Need hourly price-drop alerts?</strong>
+          <span>Starter $19/mo · Growth $49/mo</span>
+        </div>
+        <button id="btn-banner-upgrade" class="btn btn-emerald btn-xs" type="button">Upgrade</button>
+      </section>
+    </main>
+
+    <!-- TAB 2: TRACKED MONITORS & DIFFS -->
+    <main id="panel-monitors" class="panel">
+      <section class="card">
+        <div class="card-head">
+          <span class="section-title">Recent HIGH / MEDIUM Diffs</span>
+          <button id="btn-refresh-monitors" class="btn btn-ghost btn-xs" type="button">↻ Refresh</button>
+        </div>
+        <div id="diffs-list" class="item-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="section-title">Tracked Monitors</span>
+          <span id="monitors-quota" class="hint-text">0 active</span>
+        </div>
+        <div id="monitors-list" class="item-list"></div>
+      </section>
+    </main>
+
+    <!-- TAB 3: UPGRADE & LICENSE -->
+    <main id="panel-upgrade" class="panel">
+      <section class="plan-cards">
+        <article class="plan-card">
+          <div class="plan-top">
+            <span class="plan-badge">STARTER</span>
+            <span class="plan-price">$19<small>/mo</small></span>
+          </div>
+          <ul class="plan-features">
+            <li>25 competitor monitors</li>
+            <li>Hourly pricing &amp; changelog checks</li>
+            <li>Slack, Discord &amp; Telegram alerts</li>
+          </ul>
+          <a
+            id="link-polar-starter"
+            class="btn btn-primary btn-block"
+            href="https://buy.polar.sh/polar_cl_KPnlkf29LNkjdwiPMBpOlVFalPXIdjrtHc71Q0Tsl1q"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Get Starter — $19/mo
+          </a>
+        </article>
+
+        <article class="plan-card plan-card-featured">
+          <div class="plan-top">
+            <span class="plan-badge plan-badge-emerald">GROWTH</span>
+            <span class="plan-price">$49<small>/mo</small></span>
+          </div>
+          <ul class="plan-features">
+            <li>100 competitor monitors</li>
+            <li>Priority diff severity &amp; executive digests</li>
+            <li>Multi-team webhook routing &amp; API</li>
+          </ul>
+          <a
+            id="link-polar-growth"
+            class="btn btn-emerald btn-block"
+            href="https://buy.polar.sh/polar_cl_NfXFxOncYm1FKonUopUzVF7SqQxkJIsSMFOYV2pJINn"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Get Growth — $49/mo
+          </a>
+        </article>
+      </section>
+
+      <section class="card license-card">
+        <div class="card-head">
+          <span class="section-title">Activate Polar.sh License Key</span>
+        </div>
+        <form id="license-form" class="field-row">
+          <input
+            id="input-license-key"
+            type="text"
+            placeholder="polar_cp_..."
+            autocomplete="off"
+            required
+          />
+          <button id="btn-activate-license" class="btn btn-secondary btn-sm" type="submit">Activate</button>
+        </form>
+        <p id="license-status" class="hint-text">Enter your Polar.sh key after checkout to unlock Starter or Growth.</p>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
